@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { History, KeyRound, Menu, Plus, ShieldCheck, Terminal, X } from 'lucide-react';
+import { HardDrive, History, KeyRound, Menu, Plus, ShieldCheck, Terminal, X } from 'lucide-react';
 import { AuditLogView } from './components/AuditLogView';
 import { CreateKeyModal } from './components/CreateKeyModal';
+import { GoogleDriveView } from './components/GoogleDriveView';
 import { KeyInspectorDrawer } from './components/KeyInspectorDrawer';
 import { KeysTableView } from './components/KeysTableView';
 import { ScopesReferenceView } from './components/ScopesReferenceView';
@@ -15,13 +16,14 @@ import type {
   KeyStatus,
 } from './types/apiKeys';
 
-type WorkspaceTab = 'keys' | 'verify' | 'audit' | 'scopes';
+type WorkspaceTab = 'keys' | 'verify' | 'audit' | 'scopes' | 'drive';
 
 const NAV_ITEMS: Array<{ id: WorkspaceTab; label: string; icon: typeof KeyRound }> = [
   { id: 'keys', label: 'API Keys', icon: KeyRound },
   { id: 'verify', label: 'Test & Verify', icon: Terminal },
   { id: 'audit', label: 'Audit Log', icon: History },
   { id: 'scopes', label: 'Access Scopes', icon: ShieldCheck },
+  { id: 'drive', label: 'Google Drive', icon: HardDrive },
 ];
 
 export default function App() {
@@ -284,6 +286,7 @@ export default function App() {
                 {activeTab === 'verify' && 'Test and verify credentials'}
                 {activeTab === 'audit' && 'Security audit log'}
                 {activeTab === 'scopes' && 'Access scopes'}
+                {activeTab === 'drive' && 'Google Drive'}
               </h1>
               <p className="text-sm text-slate-600 mt-1 max-w-2xl">
                 {activeTab === 'keys' &&
@@ -294,6 +297,8 @@ export default function App() {
                   'Chronological record of credential creations, rotations, revocations, and verification requests.'}
                 {activeTab === 'scopes' &&
                   'Permission boundaries enforced on every authenticated request to protected endpoints.'}
+                {activeTab === 'drive' &&
+                  'Browse Google Drive files, back up non-sensitive key metadata, and manage configuration files with explicit confirmation.'}
               </p>
             </div>
           </div>
@@ -345,6 +350,8 @@ export default function App() {
           )}
 
           {activeTab === 'scopes' && <ScopesReferenceView />}
+
+          {activeTab === 'drive' && <GoogleDriveView keys={keys} logs={logs} />}
         </main>
       </div>
 
