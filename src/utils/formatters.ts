@@ -58,7 +58,7 @@ export function getStatusTextClass(status: KeyStatus): string {
     case 'expiring_soon':
       return 'text-[#D97706]';
     case 'expired':
-      return 'text-slate-500';
+      return 'text-[#4A6B94]';
     case 'revoked':
       return 'text-[#DC2626]';
   }

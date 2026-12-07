@@ -1,0 +1,251 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 4 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'AdliAbi30@gmail.com' ||
+        request.auth.token.email == 'adliabi30@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isNullableIsoString(val) {
+      return val == null || (val is string && val.size() <= 40);
+    }
+
+    function isValidApiKey(data) {
+      return data.keys().hasAll([
+          'id',
+          'name',
+          'description',
+          'environment',
+          'prefix',
+          'lastFour',
+          'keyHash',
+          'scopes',
+          'rateLimitPerMin',
+          'ipAllowlist',
+          'createdAt',
+          'expiresAt',
+          'lastUsedAt',
+          'rotatedAt',
+          'revokedAt',
+          'rotationCount',
+          'requestCount',
+          'ownerUid',
+          'serverCreatedAt',
+          'serverUpdatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'name',
+          'description',
+          'environment',
+          'prefix',
+          'lastFour',
+          'keyHash',
+          'scopes',
+          'rateLimitPerMin',
+          'ipAllowlist',
+          'createdAt',
+          'expiresAt',
+          'lastUsedAt',
+          'rotatedAt',
+          'revokedAt',
+          'rotationCount',
+          'requestCount',
+          'ownerUid',
+          'serverCreatedAt',
+          'serverUpdatedAt'
+        ]) &&
+        data.id is string && data.id.size() >= 4 && data.id.size() <= 64 && data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        data.description is string && data.description.size() <= 200 &&
+        data.environment in ['live', 'test'] &&
+        data.prefix is string && data.prefix.size() >= 8 && data.prefix.size() <= 24 &&
+        data.lastFour is string && data.lastFour.size() == 4 &&
+        data.keyHash is string && data.keyHash.size() == 64 && data.keyHash.matches('^[a-f0-9]{64}$') &&
+        data.scopes is list && data.scopes.size() >= 1 && data.scopes.size() <= 6 &&
+        data.scopes.hasOnly([
+          'read:projects',
+          'write:projects',
+          'read:billing',
+          'webhooks:manage',
+          'keys:verify',
+          'admin:keys'
+        ]) &&
+        data.rateLimitPerMin is int && data.rateLimitPerMin >= 10 && data.rateLimitPerMin <= 100000 &&
+        data.ipAllowlist is list && data.ipAllowlist.size() <= 25 &&
+        (data.ipAllowlist.size() == 0 || (data.ipAllowlist[0] is string && data.ipAllowlist[0].size() <= 64)) &&
+        data.createdAt is string && data.createdAt.size() >= 10 && data.createdAt.size() <= 40 &&
+        isNullableIsoString(data.expiresAt) &&
+        isNullableIsoString(data.lastUsedAt) &&
+        isNullableIsoString(data.rotatedAt) &&
+        isNullableIsoString(data.revokedAt) &&
+        data.rotationCount is int && data.rotationCount >= 0 && data.rotationCount <= 100000 &&
+        data.requestCount is int && data.requestCount >= 0 &&
+        data.ownerUid is string && data.ownerUid.size() >= 6 && data.ownerUid.size() <= 128 && data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.serverCreatedAt is timestamp &&
+        data.serverUpdatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll([
+          'id',
+          'timestamp',
+          'event',
+          'keyId',
+          'keyName',
+          'keyPrefix',
+          'actor',
+          'outcome',
+          'statusCode',
+          'detail',
+          'ipAddress',
+          'ownerUid',
+          'serverCreatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'timestamp',
+          'event',
+          'keyId',
+          'keyName',
+          'keyPrefix',
+          'actor',
+          'outcome',
+          'statusCode',
+          'detail',
+          'ipAddress',
+          'ownerUid',
+          'serverCreatedAt'
+        ]) &&
+        data.id is string && data.id.size() >= 4 && data.id.size() <= 64 && data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.timestamp is string && data.timestamp.size() >= 10 && data.timestamp.size() <= 40 &&
+        data.event in [
+          'key.created',
+          'key.updated',
+          'key.rotated',
+          'key.revoked',
+          'key.deleted',
+          'auth.verified',
+          'auth.rejected'
+        ] &&
+        (data.keyId == null || (data.keyId is string && data.keyId.size() <= 64)) &&
+        data.keyName is string && data.keyName.size() >= 1 && data.keyName.size() <= 100 &&
+        data.keyPrefix is string && data.keyPrefix.size() >= 1 && data.keyPrefix.size() <= 40 &&
+        data.actor is string && data.actor.size() >= 1 && data.actor.size() <= 120 &&
+        data.outcome in ['success', 'denied'] &&
+        data.statusCode is int && data.statusCode >= 100 && data.statusCode <= 599 &&
+        data.detail is string && data.detail.size() >= 1 && data.detail.size() <= 240 &&
+        data.ipAddress is string && data.ipAddress.size() >= 1 && data.ipAddress.size() <= 64 &&
+        data.ownerUid is string && data.ownerUid.size() >= 6 && data.ownerUid.size() <= 128 && data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.serverCreatedAt is timestamp;
+    }
+
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    match /apiKeys/{keyId} {
+      allow get: if isAdmin() && isValidId(keyId) && existing().ownerUid == request.auth.uid;
+      allow list: if isAdmin() && existing().ownerUid == request.auth.uid;
+      allow create: if isAdmin() &&
+        isValidId(keyId) &&
+        isValidApiKey(incoming()) &&
+        incoming().id == keyId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().revokedAt == null &&
+        incoming().rotationCount == 0 &&
+        incoming().requestCount == 0 &&
+        incoming().serverCreatedAt == request.time &&
+        incoming().serverUpdatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(keyId) &&
+        isValidApiKey(incoming()) &&
+        existing().ownerUid == request.auth.uid &&
+        incoming().id == existing().id &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().environment == existing().environment &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().serverCreatedAt == existing().serverCreatedAt &&
+        incoming().serverUpdatedAt == request.time &&
+        existing().revokedAt == null &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'description',
+            'scopes',
+            'rateLimitPerMin',
+            'ipAllowlist',
+            'serverUpdatedAt'
+          ]) ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'prefix',
+              'lastFour',
+              'keyHash',
+              'rotatedAt',
+              'rotationCount',
+              'serverUpdatedAt'
+            ]) &&
+            incoming().rotationCount == existing().rotationCount + 1
+          ) ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'revokedAt',
+              'serverUpdatedAt'
+            ]) &&
+            incoming().revokedAt is string
+          ) ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'lastUsedAt',
+              'requestCount',
+              'serverUpdatedAt'
+            ]) &&
+            incoming().requestCount >= existing().requestCount
+          )
+        );
+      allow delete: if isAdmin() &&
+        isValidId(keyId) &&
+        existing().ownerUid == request.auth.uid &&
+        existing().revokedAt != null;
+    }
+
+    match /auditLogs/{eventId} {
+      allow get: if isAdmin() && isValidId(eventId) && existing().ownerUid == request.auth.uid;
+      allow list: if isAdmin() && existing().ownerUid == request.auth.uid;
+      allow create: if isAdmin() &&
+        isValidId(eventId) &&
+        isValidAuditLog(incoming()) &&
+        incoming().id == eventId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().serverCreatedAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

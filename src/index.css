@@ -4,21 +4,32 @@
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-brand-blue: #1976D2;
+  --color-brand-blue-dark: #1565C0;
+  --color-brand-blue-accent: #81D4FA;
+  --color-brand-yellow: #FFC107;
+  --color-brand-yellow-dark: #FFA000;
+  --color-brand-yellow-accent: #FFE082;
+  --color-surface-white: #FFFFFF;
+  --color-canvas-ice: #F4F9FF;
+  --color-ink-body: #1E3A5F;
+  --color-ink-heading: #0F3D7A;
 }
 
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #F8FAFC;
-    color: #0F172A;
+    background-color: #F4F9FF;
+    color: #1E3A5F;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
+    color: #0F3D7A;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
-
