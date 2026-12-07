@@ -1,0 +1,6 @@
+{
+  "name": "Keysmith",
+  "description": "Developer console for creating, scoping, rotating, and verifying cryptographic API keys.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
